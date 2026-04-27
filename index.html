@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shensist-Director [- L-A-T-T Core -]</title>
+    <style>
+        :root {
+            --bg-color: #030303;
+            --fg-prime: #00ff41;
+            --fg-accent: #008f11;
+            --fg-muted: #555555;
+            --alert-red: #ff3333;
+            --border-style: 1px solid var(--fg-accent);
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--fg-prime);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 2vh 2vw;
+            height: 96vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            border-bottom: var(--border-style);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 15px;
+        }
+        h1 { margin: 0; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px;}
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+        }
+        .vram-monitor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .progress-box {
+            width: 200px;
+            height: 12px;
+            border: var(--border-style);
+            background: #111;
+        }
+        .progress-fill {
+            width: 85%;
+            height: 100%;
+            background: var(--fg-prime);
+            transition: width 0.3s ease;
+        }
+        .progress-fill.warning {
+            background: var(--alert-red);
+            animation: blink 1s infinite alternate;
+        }
+        @keyframes blink { from { opacity: 1; } to { opacity: 0.5; } }
+        
+        main {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+        }
+        .panel {
+            border: var(--border-style);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            background: #050505;
+        }
+        .panel-header {
+            border-bottom: 1px dashed var(--fg-muted);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .stream-view {
+            overflow-y: hidden;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+        .log-line { opacity: 0.8; margin-bottom: 4px; }
+        .log-line.system { color: var(--fg-muted); }
+        .log-line.alert { color: var(--alert-red); font-weight: bold; }
+        
+        .agent-status {
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        footer {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: var(--border-style);
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--fg-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .footer-logo {
+            max-height: 40px;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        .footer-logo:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Shensist-Director :: L-A-T-T :: Live Stream</h1>
+        <div class="stats">
+            <div class="vram-monitor">
+                <span>[MEM_GUARD] GTX 1050 Ti VRAM Load: 3481/4096 MB</span>
+                <div class="progress-box"><div class="progress-fill" id="vram-fill"></div></div>
+            </div>
+            <span>SYS_TEMP: 68°C</span>
+        </div>
+    </header>
+
+    <main>
+        <div class="panel">
+            <div class="panel-header">>> CHAIN_OF_THOUGHT [Ollama 7B Engine]</div>
+            <div class="stream-view" id="cot-stream">
+                <div class="log-line system">[SYS] Initiating neuro-linguistic logic loop...</div>
+                <div class="log-line">[AGENT] Screenwriter: Extracting character motivations from script chunk 3A.</div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-header">>> WORKER_THREAD_STATUS</div>
+            <div class="agent-status"><span>Screenwriter-Agent</span> <span style="color:var(--fg-prime)">[INFERENCE]</span></div>
+            <div class="agent-status"><span>Continuity-Agent</span> <span style="color:var(--fg-muted)">[SUSPENDED]</span></div>
+            <div class="agent-status"><span>Audio-Maestro</span> <span style="color:var(--fg-muted)">[VRAM_BLOCKED]</span></div>
+        </div>
+    </main>
+
+    <footer>
+        <a href="https://shensist.top/" target="_blank">
+            <img class="footer-logo" src="assets/logo_ts.webp" alt="Shensist Logo">
+        </a>
+        <div>&copy; 2026 Shensist. All rights reserved.</div>
+    </footer>
+
+    <script>
+        const cotStream = document.getElementById('cot-stream');
+        const vramFill = document.getElementById('vram-fill');
+        const tasks = [
+            "Parsing dialogue lines, estimating emotional variance...",
+            "Trimming contextual fat from the prior nodes (T in L-A-T-T).",
+            "<span class='alert'>[WARN] Memory Guard triggered. VRAM threshold 90%.</span>",
+            "<span class='system'>[SYS] Purging CUDA cache. Consolidating tensors.</span>",
+            "Resuming generation. Generating sequence 0x4F...",
+            "Vectorizing prompt. Token budget: 2048."
+        ];
+        
+        let i = 0;
+        setInterval(() => {
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.innerHTML = `> ${tasks[i]}`;
+            cotStream.appendChild(line);
+            
+            if (cotStream.children.length > 25) {
+                cotStream.removeChild(cotStream.firstChild);
+            }
+            
+            // Randomly fluctuate VRAM representation safely between 70% and 92%
+            let fakeVram = 70 + Math.random() * 22;
+            vramFill.style.width = fakeVram + '%';
+            if(fakeVram > 88) vramFill.classList.add('warning');
+            else vramFill.classList.remove('warning');
+
+            i = (i + 1) % tasks.length;
+        }, 1500);
+    </script>
+</body>
+</html>

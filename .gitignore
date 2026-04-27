@@ -1,0 +1,32 @@
+# Models and Weights
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.onnx
+
+# Proprietary Assets & Databases
+*.prompt
+private_prompts/
+prompt_database/
+
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+.Python
+env/
+venv/
+.venv/
+env.bak/
+venv.bak/
+
+# Environment Variables
+.env
+.env.local
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
